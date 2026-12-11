@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1120">
+<title>عداد «حصلت فعلًا»</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b1120;--card:#131b2c;--line:#24304a;--ink:#fff;--mute:#9aa6bd;--gold:#E0B45A;--ok:#3ccf8e}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Cairo,system-ui,sans-serif;padding:18px 14px calc(18px + env(safe-area-inset-bottom));min-height:100vh}
+.wrap{max-width:560px;margin:0 auto}
+h1{font-size:22px;font-weight:900;margin:0 0 2px}h1 b{color:var(--gold)}
+.sub{color:var(--mute);font-size:13px;margin-bottom:16px;display:flex;align-items:center;gap:8px}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 0 rgba(60,207,142,.6);animation:pulse 2s infinite}
+.dot.off{background:#e05a5a;animation:none}
+@keyframes pulse{70%{box-shadow:0 0 0 9px rgba(60,207,142,0)}100%{box-shadow:0 0 0 0 rgba(60,207,142,0)}}
+.big{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;position:relative;text-align:center}
+.box.wide{grid-column:1/-1}
+.lbl{color:var(--mute);font-size:13px;font-weight:600}
+.odo{direction:ltr;unicode-bidi:isolate;display:flex;justify-content:center;font-weight:900;line-height:1.2;font-variant-numeric:tabular-nums}
+.box .odo{font-size:34px}.box.wide .odo{font-size:46px;color:var(--gold)}
+.dg{display:inline-block;height:1.2em;overflow:hidden}.dg>span{display:flex;flex-direction:column;transition:transform 1.2s cubic-bezier(.2,.8,.2,1)}.dg s{text-decoration:none;height:1.2em}
+.plus{position:absolute;top:8px;left:12px;font-weight:900;font-size:15px;color:var(--ok);opacity:0}
+.plus.go{animation:pl 2.6s ease-out}@keyframes pl{0%{opacity:0;transform:translateY(8px)}15%{opacity:1}100%{opacity:0;transform:translateY(-14px)}}
+h2{font-size:16px;margin:20px 0 8px}
+.vid{display:flex;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px;margin-bottom:8px;position:relative;text-decoration:none;color:inherit}
+.vid img{width:54px;height:72px;object-fit:cover;border-radius:9px;background:#222;flex:none}
+.vid .t{font-size:14px;font-weight:800;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.vid .m{color:var(--mute);font-size:12px;margin-top:2px;display:flex;gap:10px}
+.vid .v{margin-inline-start:auto;text-align:center;flex:none;min-width:74px}
+.vid .v .odo{font-size:20px}
+.vid .plus{top:4px;left:8px;font-size:13px}
+.note{color:var(--mute);font-size:12px;margin-top:16px;line-height:1.7}
+.err{background:#3a1d22;border:1px solid #6b2b35;color:#ffb3bd;border-radius:12px;padding:10px;font-size:13px;margin-bottom:10px;display:none}
+@media(prefers-reduced-motion:reduce){.dg>span{transition:none}.plus.go,.dot{animation:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>عداد <b>حصلت فعلًا</b></h1>
+  <div class="sub"><i class="dot" id="dot"></i><span id="upd">بيحمّل…</span></div>
+  <div class="err" id="err"></div>
+  <div class="box" id="setup" style="display:none;text-align:right;margin-bottom:10px">
+    <div class="lbl" style="margin-bottom:8px">أول مرة بس: حط كارنيه يوتيوب (API key) — بيتحفظ على الموبايل ده بس.</div>
+    <input id="kin" dir="ltr" placeholder="AIza..." style="width:100%;font:inherit;font-size:16px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:#0b1120;color:#fff">
+    <button id="ksave" style="margin-top:8px;width:100%;font:inherit;font-weight:800;font-size:16px;padding:10px;border:0;border-radius:12px;background:var(--gold);color:#131b2c">حفظ</button>
+  </div>
+  <div class="big">
+    <div class="box wide"><div class="lbl">مشاهدات القناة</div><div class="odo" id="views">—</div><i class="plus" id="p-views"></i></div>
+    <div class="box"><div class="lbl">مشتركين</div><div class="odo" id="subs">—</div><i class="plus" id="p-subs"></i></div>
+    <div class="box"><div class="lbl">فيديوهات</div><div class="odo" id="count">—</div><i class="plus" id="p-count"></i></div>
+  </div>
+  <h2>كل فيديو</h2>
+  <div id="list"></div>
+  <p class="note">بيتحدّث لوحده كل دقيقة وانت فاتح الصفحة، وبيقف لما تقفلها عشان ما يصرفش على الفاضي.<br>يوتيوب بيحدّث المشاهدات العامة على دفعات، فساعات الرقم يقف شوية وبعدين يقفز. والمشتركين يوتيوب بيقرّبهم بعد الـ ١٠٠٠.</p>
+</div>
+<script>
+let KEY=localStorage.getItem('yt_key')||'';const CH='UCPOmpwRcJwruJVjuGQ9eN0Q',API='https://www.googleapis.com/youtube/v3/',EVERY=60000;
+const AD='٠١٢٣٤٥٦٧٨٩',ar=s=>String(s).replace(/\d/g,d=>AD[d]);
+const $=id=>document.getElementById(id),prev={};
+let uploads=null,ids=[],lastList=0,timer=null;
+function odo(el,val){const str=ar(Number(val).toLocaleString('en-US'));if(el.dataset.v===str)return;
+ const chars=[...str];if(el.dataset.n!==String(chars.length)){el.dataset.n=chars.length;el.textContent='';
+  chars.forEach(c=>{const sp=document.createElement('span');if(AD.includes(c)){sp.className='dg';const col=document.createElement('span');[...AD].forEach(d=>{const s=document.createElement('s');s.textContent=d;col.appendChild(s)});sp.appendChild(col)}else sp.textContent=c;el.appendChild(sp)});void el.offsetWidth}
+ el.dataset.v=str;chars.forEach((c,i)=>{const k=AD.indexOf(c),col=el.children[i].firstChild;if(k>=0&&col&&col.style)col.style.transform='translateY(-'+(k*1.2)+'em)'})}
+function bump(key,v,pl){const o=prev[key];if(o!=null&&v>o&&pl){pl.textContent='+'+ar((v-o).toLocaleString('en-US'));pl.classList.remove('go');void pl.offsetWidth;pl.classList.add('go')}prev[key]=v}
+async function get(path){const r=await fetch(API+path+'&key='+KEY);const j=await r.json();if(!r.ok){if(r.status===400||r.status===403){if(/API key not valid/i.test(j.error&&j.error.message||'')){localStorage.removeItem('yt_key');KEY='';stop();$('setup').style.display='block'}}throw new Error((j.error&&j.error.message)||r.status)}return j}
+function ago(iso){const d=(Date.now()-new Date(iso))/864e5;return d<1?'النهارده':d<2?'امبارح':'من '+ar(Math.floor(d))+' يوم'}
+async function tick(){
+ try{
+  const c=await get('channels?part=statistics,contentDetails&id='+CH);const st=c.items[0].statistics;uploads=c.items[0].contentDetails.relatedPlaylists.uploads;
+  [['views',+st.viewCount],['subs',+st.subscriberCount],['count',+st.videoCount]].forEach(([k,v])=>{odo($(k),v);bump(k,v,$('p-'+k))});
+  if(!ids.length||Date.now()-lastList>600000||+st.videoCount!==ids.length){const p=await get('playlistItems?part=contentDetails&maxResults=50&playlistId='+uploads);ids=p.items.map(x=>x.contentDetails.videoId);lastList=Date.now()}
+  if(ids.length){const v=await get('videos?part=statistics,snippet&id='+ids.join(','));renderVids(v.items)}
+  $('err').style.display='none';$('dot').classList.remove('off');
+  $('upd').textContent='لايف · آخر تحديث '+ar(new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',second:'2-digit'}));
+ }catch(e){$('dot').classList.add('off');$('err').style.display='block';$('err').textContent='مش قادر يجيب الأرقام دلوقتي ('+e.message+'). هيحاول تاني بعد دقيقة.'}
+}
+function renderVids(items){const L=$('list');items.sort((a,b)=>b.snippet.publishedAt.localeCompare(a.snippet.publishedAt));
+ items.forEach(it=>{let row=document.getElementById('v-'+it.id);
+  if(!row){row=document.createElement('a');row.className='vid';row.id='v-'+it.id;row.href='https://youtube.com/shorts/'+it.id;row.target='_blank';row.rel='noopener';
+   const img=document.createElement('img');img.alt='';img.loading='lazy';img.src=(it.snippet.thumbnails.medium||it.snippet.thumbnails.default).url;
+   const mid=document.createElement('div');const t=document.createElement('div');t.className='t';const m=document.createElement('div');m.className='m';mid.append(t,m);
+   const v=document.createElement('div');v.className='v';const o=document.createElement('div');o.className='odo';const lb=document.createElement('div');lb.className='lbl';lb.textContent='مشاهدة';v.append(o,lb);
+   const pl=document.createElement('i');pl.className='plus';row.append(img,mid,v,pl)}
+  row.querySelector('.t').textContent=it.snippet.title;
+  row.querySelector('.m').textContent='👍 '+ar(it.statistics.likeCount||0)+'   💬 '+ar(it.statistics.commentCount||0)+'   · '+ago(it.snippet.publishedAt);
+  const n=+(it.statistics.viewCount||0);odo(row.querySelector('.odo'),n);bump('v'+it.id,n,row.querySelector('.plus'));L.appendChild(row)})}
+function start(){if(!KEY){$('setup').style.display='block';$('upd').textContent='مستني الكارنيه';return}if(!timer){tick();timer=setInterval(tick,EVERY)}}
+function stop(){clearInterval(timer);timer=null}
+document.addEventListener('visibilitychange',()=>document.hidden?stop():start());
+$('ksave').onclick=()=>{const k=$('kin').value.trim();if(!/^AIza[\w-]{35}$/.test(k)){$('kin').style.borderColor='#e05a5a';return}KEY=k;localStorage.setItem('yt_key',k);$('setup').style.display='none';start()};
+start();
+</script>
+</body>
+</html>
